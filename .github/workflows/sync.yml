@@ -41,3 +41,16 @@ jobs:
       - name: Cleanup
         if: always()
         run: rm -f service-account.json
+
+  # GitHub switches off scheduled workflows after 60 days with no commits to the
+  # repo. Re-enabling it through the API on every run keeps the schedule alive
+  # without dummy commits.
+  keepalive:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Keep this scheduled workflow enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/sync.yml/enable"
